@@ -18,7 +18,8 @@
 
    ÍNDICE
    1 Tokens · 2 Reset/Base · 3 Tipografia · 4 Layout · 5 Cabeçalho e menu
-   6 Botões · 7 Formulários · 8 Cards e avatares · 9 Badges e alertas
+   6 Botões · 7 Formulários · 8 Cards e avatares · 8b Ficha de dados
+   9 Badges e alertas
    10 Tabelas · 11 Utilitários · 12 Responsivo e acessibilidade
    ========================================================================== */
 
@@ -70,6 +71,7 @@
   /* Formas, movimento e tamanhos */
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-pill: 999px;
   --shadow: 0 1px 2px rgb(16 24 40 / 8%);
+  --shadow-hover: 0 8px 18px rgb(16 24 40 / 14%);  /* sombra do card ao flutuar */
   --focus-ring: 0 0 0 3px var(--accent-soft), 0 0 0 5px var(--accent);
   --transition: 150ms ease;
   --target: 44px;           /* tamanho mínimo de área clicável/tocável */
@@ -91,6 +93,7 @@
     --success: #6fd197; --success-bg: #173324;
     --info: #8ebdf2;    --info-bg: #182b42;
     --shadow: none;
+    --shadow-hover: 0 8px 18px rgb(0 0 0 / 45%);
   }
 }
 
@@ -276,6 +279,8 @@ small, .text-sm { font-size: var(--fs-sm); }
    - .segmented  -> seletor em pílula (Paciente / Médico / Enfermeiro): use
      rádios com o mesmo nome, cada um seguido de um span com o texto.
    - .search     -> busca grande e arredondada (use .input dentro dela).
+                    Para a lupa, coloque dentro dela um botão .search__btn
+                    (type="submit") com o ícone SVG e um texto .sr-only.
    ========================================================================== */
 .field { display: flex; flex-direction: column; gap: var(--space-2); }
 .label { font-weight: 700; }
@@ -321,9 +326,27 @@ small, .text-sm { font-size: var(--fs-sm); }
 .segmented input:checked + span { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .segmented input:focus-visible + span { box-shadow: var(--focus-ring); }
 
-/* Barra de busca grande e arredondada. */
+/* Barra de busca grande e arredondada.
+   O padding-right extra reserva o espaço da lupa (.search__btn),
+   para o texto digitado não passar por baixo do botão. */
 .search { position: relative; }
-.search .input { min-height: 64px; padding-left: var(--space-5); border-radius: var(--radius-pill); font-size: var(--fs-md); }
+.search .input {
+  min-height: 64px; font-size: var(--fs-md); border-radius: var(--radius-pill);
+  padding-left: var(--space-5);
+  padding-right: calc(var(--target) + var(--space-4));
+}
+
+/* Botão de lupa dentro da barra de busca (type="submit"). */
+.search__btn {
+  position: absolute; top: 50%; right: var(--space-2); transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--target); height: var(--target);
+  background: transparent; border: 0; border-radius: 50%;
+  color: var(--text-muted);  /* o ícone SVG usa currentColor e acompanha esta cor */
+  transition: background var(--transition), color var(--transition);
+}
+.search__btn:hover { background: var(--accent-tint); color: var(--accent); }
+.search__btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 
 /* ==========================================================================
@@ -351,9 +374,17 @@ small, .text-sm { font-size: var(--fs-sm); }
 /* Cartão com mais espaço interno (formulário de login). */
 .card--lg { padding: var(--space-5); }
 
-/* Card clicável com estado selecionado em vinho. */
-.card--select { display: flex; align-items: center; gap: var(--space-3); cursor: pointer; transition: border-color var(--transition), background var(--transition); }
-.card--select:hover { border-color: var(--border-strong); }
+/* Card clicável com estado selecionado em vinho.
+   No hover ele "flutua" 3px para cima com sombra, indicando que é clicável. */
+.card--select {
+  display: flex; align-items: center; gap: var(--space-3); cursor: pointer;
+  transition: border-color var(--transition), background var(--transition),
+              transform var(--transition), box-shadow var(--transition);
+}
+.card--select:hover { border-color: var(--border-strong); transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+
+/* Card feito com <a>: sem sublinhado e sem cor de link, igual ao card em <div>. */
+a.card--select, a.card--select:hover { color: inherit; text-decoration: none; }
 .card--select:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .card--select.is-selected, .card--select[aria-selected="true"] { border: 3px solid var(--accent); background: var(--accent-tint); }
 
@@ -376,11 +407,69 @@ small, .text-sm { font-size: var(--fs-sm); }
 
 
 /* ==========================================================================
+   8b. FICHA DE DADOS (funcionário ou paciente)
+   Tela somente leitura, neutra e padronizada: cinza, branco e texto escuro.
+   Como usar:
+   - .profile        -> bloco de topo: avatar + nome + resumo + etiquetas.
+       .profile__info    -> coluna de textos ao lado do avatar.
+       .profile__name    -> nome (use num h1).
+       .profile__meta    -> linha cinza (cargo, matrícula, idade...).
+       .profile__badges  -> grupo de .badge .badge--neutral.
+       .profile__actions -> botões do topo (ex.: Editar dados).
+       Use .avatar--neutral junto com .avatar para o avatar cinza.
+   - .data-section   -> cartão de uma seção (Dados pessoais, Profissionais...).
+       .data-section__header -> linha do título (título + ação opcional).
+       .data-section__title  -> título da seção (use num h2).
+   - .data-list      -> lista de dados (use um <dl>). Cada linha é um
+                        .data-item com <dt class="data-item__label"> à esquerda
+                        e <dd class="data-item__value"> à direita.
+       .data-item__value--empty -> valor ausente ("Não informado").
+   Empilhe várias .data-section dentro de .container (use .stack--lg).
+   ========================================================================== */
+.profile {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-5);
+  padding: var(--space-5);
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow);
+}
+.profile__info { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.profile__name { font-size: var(--fs-xl); overflow-wrap: anywhere; }
+.profile__meta { color: var(--text-muted); }
+.profile__badges { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.profile__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+/* Avatar cinza, sem cor de destaque. */
+.avatar--neutral { background: var(--surface-muted); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--border); }
+
+.data-section {
+  padding: var(--space-5);
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow);
+}
+.data-section__header {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding-bottom: var(--space-3); border-bottom: 1.5px solid var(--border);
+}
+.data-section__title { font-size: var(--fs-md); }
+
+/* Cada dado é uma linha: rótulo à esquerda, valor à direita, separadas por filete. */
+.data-item {
+  display: grid; grid-template-columns: minmax(140px, 240px) 1fr; align-items: baseline;
+  gap: var(--space-4); padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.data-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.data-item__label { color: var(--text-muted); font-weight: 600; }
+.data-item__value { min-width: 0; overflow-wrap: anywhere; }
+.data-item__value--empty { color: var(--text-muted); font-style: italic; }
+
+
+/* ==========================================================================
    9. BADGES E ALERTAS
    Etiquetas compactas e mensagens dentro da página.
    Como usar:
    - .badge  -> etiqueta pequena (ex.: "Alergia: Dipirona"). Cores:
-                .badge--danger, .badge--warning, .badge--success.
+                .badge--danger, .badge--warning, .badge--success, .badge--neutral.
    - .alert  -> faixa de aviso com barra lateral. Cores: .alert--danger,
                 .alert--warning, .alert--success. Escreva sempre o texto
                 explicando o aviso (nunca confie só na cor).
@@ -393,6 +482,8 @@ small, .text-sm { font-size: var(--fs-sm); }
 .badge--danger { background: var(--danger-bg); color: var(--danger); }
 .badge--warning { background: var(--warning-bg); color: var(--warning); }
 .badge--success { background: var(--success-bg); color: var(--success); }
+/* Etiqueta neutra em cinza (sem cor de status): padrão da ficha de dados. */
+.badge--neutral { background: var(--surface-muted); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
 
 /* Faixa de aviso: texto escuro e em negrito (leitura fácil); a cor fica na barra lateral e no fundo. */
 .alert { --alert-color: var(--info); padding: var(--space-3) var(--space-4); border-left: 4px solid var(--alert-color); border-radius: var(--radius-md); background: var(--info-bg); color: var(--text); font-weight: 600; }
@@ -452,12 +543,20 @@ small, .text-sm { font-size: var(--fs-sm); }
   .app-main { padding: var(--space-4) var(--space-3) var(--space-5); }
   .actions { flex-direction: column-reverse; align-items: stretch; }  /* ação principal fica no topo */
   .actions .btn { width: 100%; }
+  .profile { flex-direction: column; text-align: center; }
+  .profile__badges { justify-content: center; }
+  .profile__actions { width: 100%; }
+  .profile__actions .btn { flex: 1; }
+  .profile, .data-section { padding: var(--space-4); }
+  .data-section__header { flex-wrap: wrap; }
+  .data-item { grid-template-columns: 1fr; gap: var(--space-1); }  /* rótulo acima do valor */
 }
 
 /* Respeita quem prefere menos animação (conforto e acessibilidade). */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  .card--select:hover { transform: none; }  /* sem flutuar para quem prefere menos movimento */
 }
 
 /* Foco visível em links e botões para navegação por teclado (tecla Tab). */

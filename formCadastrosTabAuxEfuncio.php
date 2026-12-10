@@ -1,6 +1,9 @@
 <?php
-require_once "conexao.php";
+require_once "db/conexao.php";
 include "verificaSession.php";
+include 'verificaLogin.php';
+
+identificaLogin(1);
 
 
 if (isset($_GET['tipo'])) {
@@ -31,8 +34,8 @@ if (isset($_GET['tabela'])) {
         <h1 class="app-header__title">Cadastros</h1>
         <nav class="nav" aria-label="menu principal">
             <a class='nav__link' href='sistemaHorus.php'>Home</a>
-            <a class='nav__link' href='cadastros.php' aria-current='page'>Cadastros</a>
-            <a class='nav__link' href='consultorias.php'>Consultorias</a>
+            <a class='nav__link' href='renderTabAux.php' >Tab. Aux./Cargos</a>
+            <a class='nav__link' href='renderFuncionarios.php' aria-current='page'>Funcionários</a>
         </nav>
     </header>
     <div>
@@ -40,10 +43,11 @@ if (isset($_GET['tabela'])) {
             <main class='app-main'>
                 <div class='container'>
                     <div class='patient'>
-                        <form method='get' action='cadastros.php' style='margin:2em'>
+                        <form method='get' action='formCadastrosTabAuxEfuncio.php' style='margin:2em'>
+                            
                             <div class='segmented' role='radiogroup' aria-label="Tipo de cadastro">
                                 <?php
-                                if ($_SESSION['usuario']['cargo_id'] == 1) {
+                        
 
                                 ?>
                                     <label><input type='radio' onclick='this.form.submit()' name='tipo' value='aux' <?php if (isset($aux)) {
@@ -52,14 +56,6 @@ if (isset($_GET['tabela'])) {
                                     <label><input type='radio' onclick='this.form.submit()' name='tipo' value='fun' <?php if (isset($fun)) {
                                                                                                                         echo 'checked';
                                                                                                                     } ?>><span>Funcionários</span></label>
-                                <?php
-                                } else {
-                                ?>
-
-                                    <label><input type='radio' onclick='this.form.submit()' name='tipo'><span>Pacientes</span></label>
-                                <?php
-                                }
-                                ?>
 
 
                             </div>
@@ -69,7 +65,7 @@ if (isset($_GET['tabela'])) {
                         <?php
                         if (isset($aux)) {
                         ?>
-                            <form method='get' action='cadastros.php'>
+                            <form method='get' action='formCadastrosTabAuxEfuncio.php'>
                                 <div class='segmented' role='radiogroup'>
                                     <label><input type='radio' name='tabela' onclick='this.form.submit()' value='cargos' <?php if (isset($cargos)) {
                                                                                                                                 echo 'checked';
@@ -92,7 +88,8 @@ if (isset($_GET['tabela'])) {
                     </div>
         </container>
 
-        <form method='post' action='salvarBanco.php' style='margin:1em' class='grid-2'>
+        <form method='post' action='db/manterTabAux.php' style='margin:1em' class='grid-2'>
+
             <input type='hidden' name='tabela' value='<?php echo $nomeTabelaParaInput ?>'>
             <?php
 
@@ -137,70 +134,75 @@ if (isset($_GET['tabela'])) {
             ?>
     </div>
     </container>
-    <form method="POST" action="cadastros.php">
-        <div class='grid-2'>
+    <form method="POST" action="db/manterFuncionarios.php">
+                    <?php
+            if (isset($_GET['erro']) && $_GET['erro'] == 'senha') {
+                echo "<div class='alert alert--danger' role='alert'>Campos 'Senha' e 'Confirmar Senha' não coincidem</div>";
+            }
+            ?>
+                <div class='grid-2'>
             <div class="field span-full">
                 <label class="label label--required" name="nome" for="nome">Nome</label>
-                <input required class="input" name="nome" id="nome" type="text" placeholder="ex.: Andressa">
+                <input required class="input" name="nome" id="nome" value='<?php  if(isset($_SESSION['post']['nome'])) echo $_SESSION['post']['nome'] ?>' type="text" placeholder="ex.: Andressa">
             </div>
             <div class="field span-full">
                 <label class="label label--required" name="sobrenome" for="sobrenome">Sobrenome</label>
-                <input required class="input" name="sobrenome" id="sobrenome" type="text" placeholder="ex.: Costa">
+                <input required class="input" name="sobrenome" id="sobrenome" value='<?php if( isset($_SESSION['post']['sobrenome'])) echo  $_SESSION['post']['sobrenome'] ?>' type="text" placeholder="ex.: Costa">
             </div>
             <div class="field">
                 <label class="label label--required" name="datadenascimento" for="nasc">Data de nascimento</label>
-                <input required class="input" name="datadenascimento" id="nasc" type="date" placeholder="ex.:DB/MM/AAAA">
+                <input required class="input" name="data_nasc" id="data_nasc" value='<?php if(isset($_SESSION['post']['datadenascimento'])) echo $_SESSION['post']['datadenascimento'] ?>' type="date" placeholder="ex.:DB/MM/AAAA">
             </div>
             <div class="field">
                 <label class="label label--required" name="cns" for="nasc">Cartão Nacional de Saúde</label>
-                <input required class="input" name="cns" id="nasc" type="number" placeholder="ex.:123.4567.8901.2344">
+                <input required class="input" name="CNS" minlength="15" maxlength="15" id="nasc" value='<?php if(isset($_SESSION['post']['cns'])) echo $_SESSION['post']['cns'] ?>'   type="number" placeholder="ex.:123456789012344">
             </div>
             <div class="field">
                 <label class="label label--required" name="cpf" for="identidade">CPF</label>
-                <input required class="input" name="cpf" id="identidade" type="number" placeholder="ex.:123.456.789-10">
+                <input required class="input" name="cpf" minlength="11" maxlength="11" id="identidade" value='<?php if(isset($_SESSION['post']['cpf'])) echo $_SESSION['post']['cpf'] ?>' type="number" placeholder="ex.:12345678910">
             </div>
             <div class="field">
                 <label class="label label--required" name="CRM" for="CRM">CRM</label>
-                <input required class="input" name="CRM" id="CRM" type="number" placeholder="ex:12345">
-            </div>
-            <div class="field">
-                <label class="label label--required" name="numconselho" for="numconselho">Número de Conselho</label>
-                <input required class="input" name="numconselho" id="numconselho" type="number" placeholder="ex.: 12345">
+                <input required class="input" name="CRM" id="CRM" maxlength="5" minlength="5" value='<?php if(isset($_SESSION['post']['CRM'])) echo $_SESSION['post']['CRM'] ?>' type="number" placeholder="ex:12345">
             </div>
             <div class="field">
                 <label class="label label--required" name="" for="telefone">Telefone</label>
-                <input required class="input" name="cpf" id="telefone" type="number" placeholder="ex.:11 2345-6789">
+                <input required class="input" name="celular" id="telefone" maxlength="11" minlength="11" value='<?php if(isset($_SESSION['post']['telefone'])) echo $_SESSION['post']['telefone'] ?>' type="number" placeholder="ex.:11 2345-6789">
             </div>
-            <div class="field">
-                <label class="label label--required" name="email" for="nome">E-mail</label>
-                <input required class="input" name="email" id="nome" type="text" placeholder="exemplo@gmail.com">
+            <div class="field span-full">
+                <label class="label label--required" name="email" for="email">E-mail</label>
+                <input required class="input" name="email" id="email   " value='<?php if(isset($_SESSION['post']['email'])) echo $_SESSION['post']['email'] ?>' type="text" placeholder="exemplo@gmail.com">
             </div>
 
             <div class="field">
-                <label class="label" name="genero" for="genero">Gênero</label>
+                <label class="label label--required" name="genero" for="genero">Gênero</label>
                 <select class="input" name="genero" id="genero">
                     <option value='masculino'>Masculino</option>
-                    <option value='masculino'>Feminino</option>
-                    <option value='masculino'>Não-binário</option>
-                    <option value='masculino'>Outro</option>
+                    <option value='feminino'>Feminino</option>
+                    <option value='nao-binario'>Não-binário</option>
+                    <option value='outro'>Outro</option>
                 </select>
             </div>
             <div class="field">
-                <label class="label" name="cargo" for="cargo">Cargo:</label>
-                <select class="input" name="cargo" id="cargo">
-                    <?php 
-                    $stmt = $pdo->query('SELECT * FROM cargos');
-                    $stmt->execute();
-                    $cargos = $stmt->fetchAll();
-                        foreach($cargos as $cargo){
-                            echo "<option value={$cargo['id']}>{$cargo['nome']}</option>";
-                        };
-                            ?>
+                <label class="label label--required" name="cargo" for="cargo">Cargo:</label>
+                <select class="input" name="cargo_id" id="cargo_id">
+                    <?php
+                            $stmt = $pdo->query('SELECT * FROM cargos');
+                            $stmt->execute();
+                            $cargos = $stmt->fetchAll();
+                            foreach ($cargos as $cargo) {
+                                echo "<option value={$cargo['id']}>{$cargo['nome']}</option>";
+                            };
+                    ?>
                 </select>
             </div>
             <div class="field">
-                <label class="label" for="senha">Senha</label>
-                <input class="input" id="senha" name="senha" type="password">
+                <label class="label label--required" for="senha">Senha</label>
+                <input class="input" id="senha" name="senha" required type="password">
+            </div>
+            <div class="field">
+                <label class="label label--required" for="senha">Confirmar Senha</label>
+                <input class="input" id="senha" name="senhaConfirmar" required  type="password">
             </div>
             <button class=" field span-full btn btn--primary btn--lg btn--block" type="submit">Cadastrar</button>
         </div>

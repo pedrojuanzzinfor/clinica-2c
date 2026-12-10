@@ -1,32 +1,33 @@
 <?php
-require_once "conexao.php";
+require_once "db/conexao.php";
 session_start();
+if (isset($_SESSION['usuario'])){
+    Header('location:sistemaHorus.php');
+    exit;
+}
 if (isset($_POST['email']) && isset($_POST['senha'])) {
     $email = $_POST['email'];
     $senha = $_POST['senha'];
-    try{
-    $stmt = $pdo->prepare("SELECT senha_hash FROM usuarios WHERE email= ?");
+
+    $stmt = $pdo->prepare("SELECT * FROM usuarios WHERE email= ? AND status = 'Ativo'");
     $stmt->execute([$email]);
-    $senhaReal = $stmt->fetch();
-    if (password_verify($senha, $senhaReal['senha_hash'])) {
-        $stmt = $pdo->prepare("SELECT * FROM usuarios WHERE email= ?");
-        $stmt->execute([$email]);
-        $usuario = $stmt->fetch();
-        $logado = true;
-        $_SESSION['usuario'] = $usuario;
-        header('location:sistemaHorus.php');
+    $usuario = $stmt->fetch();
+    if (!$usuario == false) {
 
-        exit;
-    }
-    else{
-        $logado='erro';
-    }
-    }
-    catch( PDOException $error){
-        var_dump($error);
+        if (password_verify($senha, $usuario['senha_hash'])) {
+            $stmt = $pdo->prepare("SELECT * FROM usuarios WHERE email= ?");
+            $stmt->execute([$email]);
+            $usuario = $stmt->fetch();
+            $logado = true;
+            $_SESSION['usuario'] = $usuario;
+            header('location:sistemaHorus.php');
 
+            exit;
+        }
     }
+    $logado = 'erro';
 }
+
 
 ?>
 <!DOCTYPE html>
@@ -63,7 +64,7 @@ if (isset($_POST['email']) && isset($_POST['senha'])) {
                 <button class="btn btn--primary btn--lg btn--block" type="submit">Próximo</button>
             </form>
             <?php
-            if (isset($logado)&& $logado=='erro') {
+            if (isset($logado) && $logado == 'erro') {
                 echo '<div class="alert alert--danger" role="alert">credenciais inválidas</div>';
             }
             ?>

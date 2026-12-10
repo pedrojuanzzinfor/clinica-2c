@@ -1,0 +1,24 @@
+/* funcionario.css — carregue depois do horus.css */
+
+.ficha {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  font-size: larger;
+}
+
+.ficha__linha {
+  display: grid;
+  grid-template-columns: 200px 200px;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.ficha__linha:last-child { border-bottom: 0; }
+
+.ficha__rotulo { color: var(--text-muted); font-weight: 600; }
+
+@media (max-width: 720px) {
+  .ficha__linha { grid-template-columns: 1fr; gap: var(--space-1); }
+}

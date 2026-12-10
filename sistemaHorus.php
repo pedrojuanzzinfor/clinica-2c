@@ -1,12 +1,9 @@
 <?php
 session_start();
-require_once 'conexao.php';
+require_once 'db/conexao.php';
 include 'verificaSession.php';
+include 'verificaLogin.php';
 
-if (!isset($_SESSION['usuario'])) {
-    header('location:index.php');
-    exit;
-}
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -24,18 +21,32 @@ if (!isset($_SESSION['usuario'])) {
         <h1 class="app-header__title">Home</h1>
         <nav class="nav" aria-label="menu principal">
             <a class='nav__link' href='sistemaHorus.php' aria-current='page'>Home</a>
-            <?php 
-            if ($_SESSION['usuario']['cargo_id']==1 || $_SESSION['usuario']['cargo_id']==2):
-                ?>
-            
-            <a class='nav__link' href='cadastros.php'>Cadastros</a>
-            <?php endif;?>
-            <a class='nav__link' href='consultorias.php'>Consultorias</a>
+            <?php
+            if ($_SESSION['usuario']['cargo_id'] == 1):
+            ?>
+
+                <a class='nav__link' href='renderTabAux.php'>Tab. aux/cargos</a>
+                <a class='nav__link' href='renderFuncionarios.php'>Funcionários</a>
+            <?php endif;
+            if ($_SESSION['usuario']['cargo_id'] == 2):
+            ?>
+                <a class='nav__link' href='renderAtendimentosAbertos.php'>Triagens</a>
+            <?php endif; ?>
+            <?php if ($_SESSION['usuario']['cargo_id'] == 4):
+            ?>
+                <a class='nav__link' href='renderPacientes.php'>Pacientes</a>
+            <?php endif; ?>
+            <?php if ($_SESSION['usuario']['cargo_id'] == 3):
+            ?>
+                <a class='nav__link' href='renderConsultas.php'>Consultas</a>
+            <?php endif; ?>
+                <a class='nav__link' style='color:black; border:1px black solid; border-radius:20%; padding:1em' href='destroirLogin.php'>Sair</a>
+
         </nav>
     </header>
     <main class='app-main'>
         <div class='container'>
-        <img src='assets/centro-especialidades-horus.png' style='border-radius:10%'   width=1000" >
+            <img src='assets/centro-especialidades-horus.png' style='border-radius:10%' width=1000">
         </div>
     </main>
 </body>
