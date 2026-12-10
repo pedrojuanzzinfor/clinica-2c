@@ -12,10 +12,11 @@ if (isset($_POST['email']) && isset($_POST['senha'])) {
     $stmt = $pdo->prepare("SELECT * FROM usuarios WHERE email= ? AND status = 'Ativo'");
     $stmt->execute([$email]);
     $usuario = $stmt->fetch();
+
     if (!$usuario == false) {
 
         if (password_verify($senha, $usuario['senha_hash'])) {
-            $stmt = $pdo->prepare("SELECT * FROM usuarios WHERE email= ?");
+            $stmt = $pdo->prepare("SELECT * FROM usuarios WHERE email= ? AND status = 'Ativo'");
             $stmt->execute([$email]);
             $usuario = $stmt->fetch();
             $logado = true;
