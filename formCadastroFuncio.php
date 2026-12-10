@@ -46,6 +46,9 @@ identificaLogin(1);
             if (isset($_GET['erro']) && $_GET['erro'] == 'senha') {
                 echo "<div class='alert alert--danger' role='alert'>Campos 'Senha' e 'Confirmar Senha' não coincidem</div>";
             }
+            if (isset($_GET['erro']) && $_GET['erro'] == 'email') {
+                echo "<div class='alert alert--danger' role='alert'>E-mail já cadastrado</div>";
+            }
             ?>
                 <div class='grid-2'>
             <div class="field span-full">

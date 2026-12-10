@@ -18,11 +18,19 @@ $celular = intval($p['celular']);
 $email = $p['email'];
 $senha = $p['senha'];
 $senhaComfirmar = $p['senhaConfirmar'];
-if ($senha !== $senhaComfirmar) {
-    $_SESSION['post'] = $p;
-    header('location:../formCadastrosTabAuxEfuncio.php?tipo=fun&erro=senha');
+$stmt = $pdo->prepare('SELECT * FROM usuarios WHERE email = ?');
+$stmt->execute([$email]);
+if ($stmt->rowCount() > 0) {
+
+    header('location:../formCadastroFuncio.php?erro=email');
     exit;
 }
+if ($senha !== $senhaComfirmar) {
+
+    header('location:../formCadastroFuncio.php?erro=senha');
+    exit;
+}
+
 try {
     $senha_hash = password_hash($senha, PASSWORD_DEFAULT);
     $stmt = $pdo->prepare('INSERT INTO usuarios(nome,sobrenome,data_nasc,genero,cpf,cargo_id,CRM,CNS,celular,email,senha_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?)');
